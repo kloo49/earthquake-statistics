@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -27,6 +27,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -37,10 +72,13 @@ ul.task-list li input[type="checkbox"] {
 <script src="blog-post_files/libs/quarto-html/tippy.umd.min.js"></script>
 <script src="blog-post_files/libs/quarto-html/anchor.min.js"></script>
 <link href="blog-post_files/libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="blog-post_files/libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="blog-post_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="blog-post_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="blog-post_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="blog-post_files/libs/bootstrap/bootstrap-9dd7721550c253e6efb7c8fb0926b766.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="blog-post_files/libs/bootstrap/bootstrap-917079515d91bccb85b543faf8aa8bb6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="blog-post_files/libs/quarto-diagram/mermaid.min.js"></script>
+<script src="blog-post_files/libs/quarto-diagram/mermaid-init.js"></script>
+<link href="blog-post_files/libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -76,7 +114,64 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-
+<p>What are the chances of earthquake strength based on geology and depth?</p>
+<p>In this analysis, I looked at earthquakes of minimum magnitude of 3.0 in continental United States. My goal is to find how the statistical relationship between earthquake strength with depth and geology. These results are significant to help predictions in earthquake location and depth on the anticipated damage to buildings, early earthquake warnings, etc.</p>
+<section id="directed-acyclic-graph" class="level2">
+<h2 class="anchored" data-anchor-id="directed-acyclic-graph">Directed Acyclic Graph</h2>
+<p>A <strong>directed acyclic graph</strong> (DAG) is a diagram that shows presumed causal relationships between variables. In this scenario, the earthquake’s location determines the geology the seismic waves travels through. Depending on the rock and its rigidity, the speed and stregth of the wave propagation varies. The depth affects the magnitude as well. The severity of the earthquake and building integrity can affect the amount of damage a property can take.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart LR
+  depth --&gt; magnitude
+  geology --&gt; magnitude
+  magnitude --&gt; property_damage
+  location --&gt; geology
+  building_integrity --&gt; property_damage
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>The first set of data is from the <a href="https://earthquake.usgs.gov/earthquakes/map/?extent=23.24135,-127.0459&amp;extent=50.93074,-62.92969">USGS Earthquake Data</a>. The dataset ranges from Jan 1st, 2016 to Oct 31st, 2026. In this analysis, I looked at the magnitude, depth, latitude, and logitude of each earthquake.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(state) <span class="sc">+</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>() <span class="sc">+</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(eq) <span class="sc">+</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_dots</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>[tip] Consider a suitable map projection, e.g. by adding `+ tm_crs("auto")`.
+This message is displayed once per session.</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="blog-post_files/figure-html/map-eq-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Spatial spread of available earthquake data. <!-- need to add citation for US state shapefile --></p>
+<p>The second set of data is from the USGS National Geologic Map Database. The geologic map schema include the rock type of each geological area. Surficial geologic maps are used unless there were bedrock information availale.</p>
+<p>Spatial data of geology types across continental United States.</p>
+</section>
+<section id="statistical-model" class="level2">
+<h2 class="anchored" data-anchor-id="statistical-model">Statistical Model</h2>
+<p>For this analysis, I will be using the Poisson regression. I am interested to find the number of events where the magnitude is greater than or equal to Mw6 by geology.</p>
+</section>
+<section id="inference" class="level2">
+<h2 class="anchored" data-anchor-id="inference">Inference</h2>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>ANSS. Continental United States 2016-2026. <em>Comprehensive Catalog</em>. U.S. Geological Survey. Horton, J.D., 2026, Geologic Map Schema (GeMS) version of the State Geologic Map Compilation (SGMC) geodatabase of the conterminous United States: U.S. Geological Survey data release, https://doi.org/10.5066/P1A3DQZK.</p>
+</section>
 
 </main>
 <!-- /main column -->

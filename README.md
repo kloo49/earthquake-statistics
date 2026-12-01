@@ -4,8 +4,11 @@
 
 This project aims to link the statistical relationship between earthquakes in the United States with geology and epicenter depth, and its effect on property damage.
 
+![USGS Geology data](images/USGS__1.jpg)
+Geology for continental United States by USGS.
+
 ## Data
-- Earthquake data from Jan-01-2016 to Oct-31-2026 is from the USGS, specifically for the United States. This analysis focuses on the earthquake's depth, latitude, longitude, and magnitude.
+- Earthquake data from Jan-01-2016 to Oct-31-2026 of magnitude of at least 3.0 is from the USGS, specifically for continental United States. This analysis focuses on the earthquake's depth, latitude, longitude, and magnitude.
 
 ## Repo Structure
 ```
@@ -29,3 +32,7 @@ Instructor: Max Czapanskiy\
 Teaching Assistant: Sloane Stephenson
 
 ## References
+<!-- EQ data -->
+
+<!-- Geology data -->
+Horton, J.D., 2026, Geologic Map Schema (GeMS) version of the State Geologic Map Compilation (SGMC) geodatabase of the conterminous United States: U.S. Geological Survey data release, https://doi.org/10.5066/P1A3DQZK.

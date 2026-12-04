@@ -20,5 +20,10 @@ multiunitpolys <- st_read('data/GeMS_shapefiles/MapUnitPolys.shp') |>
   # remove commas
   mutate(type = str_remove(type,','))
 
-# st_write(earthquake,"output/earthquake.shp")
-st_write(multiunitpolys,"output/multiunitpolys.shp")
+# Since the geology data is only continental US, we remove everything else
+state <- st_read('data/tl_2026_us_state/tl_2026_us_state.shp') |> 
+    st_transform(crs = crs(eq))
+state_crop <- crop()
+
+st_write(earthquake,"output/earthquake.shp", delete_dsn = TRUE)
+st_write(multiunitpolys,"output/multiunitpolys.shp", delete_dsn = TRUE)

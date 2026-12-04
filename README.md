@@ -26,6 +26,9 @@ Geology for continental United States by USGS.
     └── blog-post.qmd
 ```
 
+## How to use this repo
+1. Start by loading and cleaning the data in `1_clean-data.R`
+
 ## Contributors
 Author: Kelly Loo\
 Instructor: Max Czapanskiy\

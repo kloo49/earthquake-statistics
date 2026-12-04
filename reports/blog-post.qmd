@@ -32,15 +32,15 @@ flowchart LR
   building_integrity --> property_damage
 ```
 
-## Data
+## About the data
 
 The first set of data is from the [USGS Earthquake Data](https://earthquake.usgs.gov/earthquakes/map/?extent=23.24135,-127.0459&extent=50.93074,-62.92969). The dataset ranges from Jan 1st, 2016 to Oct 31st, 2026. In this analysis, I looked at the magnitude, depth, latitude, and logitude of each earthquake.
 
 ```{r load-data}
 #| echo: FALSE
 #| output: FALSE
-state <- st_read('data/tl_2026_us_state/tl_2026_us_state.shp')
 eq <- st_read('output/earthquake.shp')
+
 rock <- st_read('output/multiunitpolys.shp')
 ```
 
@@ -55,11 +55,10 @@ Spatial spread of available earthquake data.
 
 The second set of data is from the USGS National Geologic Map Database. The geologic map schema include the rock type of each geological area. Surficial geologic maps are used unless there were bedrock information availale.
 
-```{r map-rock}
+```{r explore-rock}
 #| echo: FALSE
 # mapping takes up a lot of computational power, check
-# tm_shape(rock) +
-#     tm_polygons()
+print(unique(rock$type))
 ```
 Spatial data of geology types across continental United States.
 

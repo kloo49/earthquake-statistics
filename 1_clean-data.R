@@ -16,14 +16,15 @@ earthquake <- read_csv("https://earthquake.usgs.gov/fdsnws/event/1/query.csv?sta
 multiunitpolys <- st_read('data/GeMS_shapefiles/MapUnitPolys.shp') |> 
   # Add column to consolidate rock type
   mutate(type = word(Symbol)) |> 
-  st_transform(multiunitpolys, crs = 4326) |> 
+  st_transform(crs = st_crs(earthquake)) |> 
   # remove commas
   mutate(type = str_remove(type,','))
 
 # Since the geology data is only continental US, we remove everything else
 state <- st_read('data/tl_2026_us_state/tl_2026_us_state.shp') |> 
-    st_transform(crs = crs(eq))
-state_crop <- crop()
+    st_transform(crs = st_crs(earthquake))
+state_crop <- st_crop(state, st_bbox(multiunitpolys))
 
 st_write(earthquake,"output/earthquake.shp", delete_dsn = TRUE)
 st_write(multiunitpolys,"output/multiunitpolys.shp", delete_dsn = TRUE)
+st_write(state_crop,"output/conus.shp", delete_dsn = TRUE)

@@ -1,0 +1,81 @@
+---
+title: Earthquake Statistics
+author: Kelly Loo
+date: 2026-12-10
+---
+
+What are the chances of earthquake strength based on geology and depth?
+
+In this analysis, I looked at earthquakes of minimum magnitude of 3.0 in continental United States. My goal is to find how the statistical relationship between earthquake strength with depth and geology. These results are significant to help predictions in earthquake location and depth on the anticipated damage to buildings, early earthquake warnings, etc.
+
+```{r load-libraries}
+#| echo: FALSE
+#| output: FALSE
+
+library(sf)          # vector handling
+library(terra)       # raster handling
+library(tidyverse)
+library(tmap)        # map making
+library(raster)
+library(stars)
+```
+
+## Directed Acyclic Graph
+
+A **directed acyclic graph** (DAG) is a diagram that shows presumed causal relationships between variables. In this scenario, the earthquake's location determines the geology the seismic waves travels through. Depending on the rock and its rigidity, the speed and stregth of the wave propagation varies. The depth affects the magnitude as well. The severity of the earthquake and building integrity can affect the amount of damage a property can take.
+
+```{mermaid DAG}
+flowchart LR
+  depth --> magnitude
+  geology --> shaking_intensity
+  geology --> magnitude
+  depth --> geology
+  tectonic_region --> geology
+  magnitude --> property_damage
+  location --> geology
+  building_integrity --> property_damage
+```
+
+## About the data
+
+The first set of data is from the [USGS Earthquake Data](https://earthquake.usgs.gov/earthquakes/map/?extent=23.24135,-127.0459&extent=50.93074,-62.92969). The dataset ranges from Jan 1st, 2016 to Oct 31st, 2026. In this analysis, I looked at the magnitude, depth, latitude, and logitude of each earthquake.
+
+```{r load-data}
+#| echo: FALSE
+#| output: FALSE
+eq <- st_read('output/earthquake.shp')
+rock <- st_read('output/multiunitpolys.shp')
+state <- st_read('output/states.shp')
+```
+
+```{r map-eq}
+tm_shape(state) +
+    tm_polygons() +
+tm_shape(eq) +
+    tm_dots() +
+tm_title('Initial visualization of earthquake dataset')
+```
+*Fig 1. Spatial spread of available earthquake data.*
+<!-- need to add citation for US state shapefile -->
+
+The second set of data is from the USGS National Geologic Map Database. The geologic map schema include the rock type of each geological area. Surficial geologic maps are used unless there were bedrock information availale.
+
+```{r explore-rock}
+#| echo: FALSE
+# mapping takes up a lot of computational power, check
+print(unique(rock$type))
+
+tm_shape(rock) +
+    tm_polygons()
+```
+Spatial data of geology types across continental United States.
+
+## Statistical Model
+For this analysis, I will be using the Poisson regression. I am interested to find the number of events where the magnitude is greater than or equal to Mw6 by geology.
+
+## Inference
+
+## References
+ANSS. Continental United States 2016-2026. *Comprehensive Catalog*. U.S. Geological Survey.
+Horton, J.D., 2026, Geologic Map Schema (GeMS) version of the State Geologic Map Compilation (SGMC) geodatabase of the conterminous United States: U.S. Geological Survey data release, https://doi.org/10.5066/P1A3DQZK.
+

@@ -39,13 +39,16 @@ The first set of data is from the [USGS Earthquake Data](https://earthquake.usgs
 ```{r load-data}
 #| echo: FALSE
 #| output: FALSE
-eq <- st_read('output/earthquake.shp')
-
-rock <- st_read('output/multiunitpolys.shp')
+eq <- st_read('output/earthquake.shp') |> 
+    st_transform(3857)
+rock <- st_read('output/multiunitpolys.shp') |> 
+    st_transform(3857)
+conus <- st_read('output/conus.shp') |> 
+    st_transform(3857)
 ```
 
 ```{r map-eq}
-tm_shape(state) +
+tm_shape(conus) +
     tm_polygons() +
 tm_shape(eq) +
     tm_dots()
@@ -59,6 +62,10 @@ The second set of data is from the USGS National Geologic Map Database. The geol
 #| echo: FALSE
 # mapping takes up a lot of computational power, check
 print(unique(rock$type))
+
+tm_shape(rock) +
+    tm_polygons(fill = 'type',
+                lwd = 1)
 ```
 Spatial data of geology types across continental United States.
 

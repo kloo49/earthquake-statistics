@@ -8,6 +8,8 @@ What are the chances of earthquake strength based on geology and depth?
 
 In this analysis, I looked at earthquakes of minimum magnitude of 3.0 in continental United States. My goal is to find how the statistical relationship between earthquake strength with depth and geology. These results are significant to help predictions in earthquake location and depth on the anticipated damage to buildings, early earthquake warnings, etc.
 
+Earthquakes are among the most destructive natural hazard. According to the UN Office for Disaster Risk Reduction, earthquakes is third in highest occuring natural hazard at 8% [^1].
+
 ```{r load-libraries}
 #| echo: FALSE
 #| output: FALSE
@@ -49,33 +51,70 @@ state <- st_read('output/states.shp')
 ```
 
 ```{r map-eq}
-tm_shape(conus) +
+tm_shape(state) +
     tm_polygons() +
 tm_shape(eq) +
     tm_dots() +
-tm_title('Initial visualization of earthquake dataset')
+tm_title('USGS earthquake dataset (Mw >= 3.0)\n(2016-01-01 to 2026-10-31)')
 ```
 *Fig 1. Spatial spread of available earthquake data.*
 <!-- need to add citation for US state shapefile -->
+The USGS earthquake of over magnitude 3.0 in the past 10 years are scattered across continental United States. There is a high concentration along the western US, which is reasonable due to the San Andreas faults and its microfaults. There are some earthquake events in the ocean, however, they are not part of this study.
 
 The second set of data is from the USGS National Geologic Map Database. The geologic map schema include the rock type of each geological area. Surficial geologic maps are used unless there were bedrock information availale.
 
-```{r explore-rock}
+```{r map-rock}
 #| echo: FALSE
 # mapping takes up a lot of computational power, check
 print(unique(rock$type))
 
 tm_shape(rock) +
     tm_polygons(fill = 'geology',
-                lwd = 0)
+                fill.legend = tm_legend("Rock type"),
+                lwd = 0) +
+tm_title('Surface rock type across CONUS')
 ```
-Spatial data of geology types across continental United States.
+*Fig 2. Spatial data of geology types across continental United States.*
+
+## Data Wrangling
+Given the location of each earthquake and having spatial geography available, we will merge the datasets to find the corresponding geography with each earthquake.
+
+```{r eq-geology}
+eq <- st_make_valid(eq)
+rock <- st_make_valid(rock)
+
+eq_geo <- st_join(eq, rock, left = FALSE) |> 
+    st_drop_geometry()
+```
 
 ## Statistical Model
-For this analysis, I will be using the Poisson regression. I am interested to find the number of events where the magnitude is greater than or equal to Mw6 by geology.
+For this analysis, I will be using the Poisson regression. I am interested to find the number of events where the magnitude is greater than or equal to Mw3 by geology. The predictor is geology and magnitude, and the response is count.
 
+The model in statistical notation is:
+
+$$
+\begin{aligned}
+\text{Magnitude} &\sim \text{Poisson}(\lambda) \\
+\log(\lambda) &= \beta_0 + \beta_1 \text{(geology = Melange)} + \beta_2 \text{(geology = Metamorphic)}\\+ \beta_3 \text{(geology = Sedimentary)} + \beta_4 \text{(geology = Tectonite)} \\+ \beta_5 \text{(geology = Unconsolidated)} + \beta_6 \text{(geology = Water)}
+\end{aligned}
+$$
+```{r poisson-regression}
+mag_glm <- glm(mag ~ geology, family = poisson(link='log'), data = eq_geo)
+summary(mag_glm)
+```
+
+```{r}
+ggplot(eq_geo,aes(x = geology, y = mag)) +
+    geom_point(
+        position = position_jitter(height = 0.1, width = 0),
+        shape = 21,
+        size = 2
+    )
+```
 ## Inference
 
 ## References
-ANSS. Continental United States 2016-2026. *Comprehensive Catalog*. U.S. Geological Survey.
-Horton, J.D., 2026, Geologic Map Schema (GeMS) version of the State Geologic Map Compilation (SGMC) geodatabase of the conterminous United States: U.S. Geological Survey data release, https://doi.org/10.5066/P1A3DQZK.
+[^1] Yaghmaei, N. (Ed.). (2020). *Human cost of disasters: An overview of the last 20 years, 2000-2019*. UN Office for Disaster Risk Reduction.
+* ANSS. Continental United States 2016-2026. *Comprehensive Catalog*. U.S. Geological Survey.
+* Horton, J.D., 2026, Geologic Map Schema (GeMS) version of the State Geologic Map Compilation (SGMC) geodatabase of the conterminous United States: U.S. Geological Survey data release, https://doi.org/10.5066/P1A3DQZK.
+

@@ -2,9 +2,10 @@
 title: Earthquake Statistics
 author: Kelly Loo
 date: 2026-12-10
+code-fold: True
 ---
 
-What are the chances of earthquake strength based on geology and depth?
+What are the chances of earthquake strength (magnitude) based on geology and depth?
 
 In this analysis, I looked at earthquakes of minimum magnitude of 3.0 in continental United States. My goal is to find how the statistical relationship between earthquake strength with depth and geology. These results are significant to help predictions in earthquake location and depth on the anticipated damage to buildings, early earthquake warnings, etc.
 
@@ -43,7 +44,6 @@ flowchart LR
 The first set of data is from the [USGS Earthquake Data](https://earthquake.usgs.gov/earthquakes/map/?extent=23.24135,-127.0459&extent=50.93074,-62.92969). The dataset ranges from Jan 1st, 2016 to Oct 31st, 2026. In this analysis, I looked at the magnitude, depth, latitude, and logitude of each earthquake.
 
 ```{r load-data}
-#| echo: FALSE
 #| output: FALSE
 eq <- st_read('output/earthquake.shp')
 rock <- st_read('output/multiunitpolys.shp')
@@ -59,13 +59,12 @@ tm_title('USGS earthquake dataset (Mw >= 3.0)\n(2016-01-01 to 2026-10-31)')
 ```
 *Fig 1. Spatial spread of available earthquake data.*
 <!-- need to add citation for US state shapefile -->
+
 The USGS earthquake of over magnitude 3.0 in the past 10 years are scattered across continental United States. There is a high concentration along the western US, which is reasonable due to the San Andreas faults and its microfaults. There are some earthquake events in the ocean, however, they are not part of this study.
 
 The second set of data is from the USGS National Geologic Map Database. The geologic map schema include the rock type of each geological area. Surficial geologic maps are used unless there were bedrock information availale.
 
 ```{r map-rock}
-#| echo: FALSE
-# mapping takes up a lot of computational power, check
 print(unique(rock$type))
 
 tm_shape(rock) +
@@ -76,7 +75,7 @@ tm_title('Surface rock type across CONUS')
 ```
 *Fig 2. Spatial data of geology types across continental United States.*
 
-## Data Wrangling
+## Visualize the Data
 Given the location of each earthquake and having spatial geography available, we will merge the datasets to find the corresponding geography with each earthquake.
 
 ```{r eq-geology}
@@ -84,37 +83,62 @@ eq <- st_make_valid(eq)
 rock <- st_make_valid(rock)
 
 eq_geo <- st_join(eq, rock, left = FALSE) |> 
-    st_drop_geometry()
+    st_drop_geometry() |> 
+    dplyr::select(c(time, depth, mag, geology))
 ```
 
+Each row is one earthquake event. `mag` is the moment magnitude of the earthquake. What does the distribution look like? Plot `mag` rounded to tenth.
+
+```{r response-vis}
+ggplot(eq_geo, aes(x=round(mag,1))) +
+    geom_bar() +
+    labs(x = 'Magnitude', y = 'Frequency')
+```
+*Fig 3. Magnitude frequency*
+
+As expected, earthquakes with smaller magnitudes are more common. Cross referencing the Richter scale and the Mercalli scale, an earthquake with magnitude 4 is around when shaking becomes noticable. Therefore, categorize earthquake event into whether or not it is above or below Mw5.
+
+![Richter scale of damage](/images/earthquake-magnitude-2.png)
+*Fig 4. Richter Scale and relative property damage[^2]*
+
+```{r over-under-5}
+# Create new column where 1 is mag greater than equal to 4, 0 if mag less than
+eq_geo$strong <- ifelse(eq_geo$mag>=4, 1, 0)
+```
+
+```{r visualization}
+ggplot(eq_geo, aes(x = geology, y = strong)) +
+    geom_point(
+    position = position_jitter(height=0.1, width=0.2),
+    shape = 21,
+    alpha = 0.5
+  )
+```
+*Fig 5. Bernoulli Distribution of earthquake data*
+
 ## Statistical Model
-For this analysis, I will be using the Poisson regression. I am interested to find the number of events where the magnitude is greater than or equal to Mw3 by geology. The predictor is geology and magnitude, and the response is count.
+For this analysis, I will be using a logistic regression. *I am interested to find the number of events where the magnitude is greater than or equal to Mw3 by geology. The predictor is geology and magnitude, and the response is count.*
 
 The model in statistical notation is:
 
 $$
 \begin{aligned}
-\text{Magnitude} &\sim \text{Poisson}(\lambda) \\
-\log(\lambda) &= \beta_0 + \beta_1 \text{(geology = Melange)} + \beta_2 \text{(geology = Metamorphic)}\\+ \beta_3 \text{(geology = Sedimentary)} + \beta_4 \text{(geology = Tectonite)} \\+ \beta_5 \text{(geology = Unconsolidated)} + \beta_6 \text{(geology = Water)}
+\text{Magnitude} &\sim \text{Bernoulli}(p) \\
+\text{logit}(p) &= \beta_0 + \beta_1 \text{(geology = Melange)} \\+ \beta_2 \text{(geology = Metamorphic)} + \beta_3 \text{(geology = Sedimentary)} \\+ \beta_4 \text{(geology = Tectonite)} + \beta_5 \text{(geology = Unconsolidated)} \\+ \beta_6 \text{(geology = Water)}
 \end{aligned}
 $$
-```{r poisson-regression}
-mag_glm <- glm(mag ~ geology, family = poisson(link='log'), data = eq_geo)
-summary(mag_glm)
-```
-
-```{r}
-ggplot(eq_geo,aes(x = geology, y = mag)) +
-    geom_point(
-        position = position_jitter(height = 0.1, width = 0),
-        shape = 21,
-        size = 2
-    )
+```{r bernoulli-regression}
+strong_glm <- glm(strong ~ geology, family = binomial(link='logit'), data = eq_geo)
+summary(strong_glm)
 ```
 ## Inference
 
+## Discussion
+Limitations
+
 ## References
-[^1] Yaghmaei, N. (Ed.). (2020). *Human cost of disasters: An overview of the last 20 years, 2000-2019*. UN Office for Disaster Risk Reduction.
+[^1]: Yaghmaei, N. (Ed.). (2020). *Human cost of disasters: An overview of the last 20 years, 2000-2019*. UN Office for Disaster Risk Reduction.
+[^2]: LePan, N. (2021, January 25). Visualizing the power and frequency of earthquakes. Visual Capitalist. https://www.visualcapitalist.com/visualizing-the-power-and-frequency-of-earthquakes/ 
 * ANSS. Continental United States 2016-2026. *Comprehensive Catalog*. U.S. Geological Survey.
 * Horton, J.D., 2026, Geologic Map Schema (GeMS) version of the State Geologic Map Compilation (SGMC) geodatabase of the conterminous United States: U.S. Geological Survey data release, https://doi.org/10.5066/P1A3DQZK.
 

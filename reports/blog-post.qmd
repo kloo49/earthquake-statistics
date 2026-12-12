@@ -2,18 +2,25 @@
 title: How Deep Does the Rock Shake?
 description: "Using logistic regression to find the probability of strong earthquakes by geology and depth"
 author: Kelly Loo
-date: 2026-12-10
+date: 2026-12-11
 code-fold: True
 toc: True
 ---
 
 ## Background
+Earthquakes are among the most destructive natural hazard. According to the UN Office for Disaster Risk Reduction, earthquakes is third in highest occuring natural hazard at 8% [^1]. Earthquakes are a type of seismic activity, or ground-shaking event. It typically occurs along a fault line, where two plates move against each other and eventually release large amount of energy. That energy is the magnitude that is felt above the land, or even in the ocean.
 
-What are the chances of earthquake strength (magnitude) based on geology and depth?
+![Anatomy of an earthquake](/images/infographic_anatomyofanearthquake-1920x1080.jpeg)
+*Fig 1. Anatomy of an earthquake. Image credit [Cal Academy](https://www.calacademy.org/explore-science/anatomy-of-an-earthquake)*
+
+While it is hard to predict earthquakes, researchers have worked on methods to mitigate the effects of these events when they arrive. From early earthquake warning to building infrastructure, progress is consistently being made to limit casualties. Therefore, I aim to explore another method to try and predict earthquake strength.
+
+What are the differences between earthquake events? Depth differs based on fault type. While some earthquakes might have the same geology, it is unclear if seismic waves propagate similarly. This therefore leads to the question:
+
+**What are the chances of earthquake strength (magnitude) based on geology and depth?**
 
 In this analysis, I looked at earthquakes of minimum magnitude of 3.0 in continental United States. My goal is to find how the statistical relationship between earthquake strength with depth and geology. These results are significant to help predictions in earthquake location and depth on the anticipated damage to buildings, early earthquake warnings, etc.
 
-Earthquakes are among the most destructive natural hazard. According to the UN Office for Disaster Risk Reduction, earthquakes is third in highest occuring natural hazard at 8% [^1].
 
 ```{r load-libraries}
 #| echo: FALSE
@@ -61,7 +68,7 @@ tm_shape(eq) +
     tm_dots() +
 tm_title('USGS earthquake dataset (Mw >= 3.0)\n(2016-01-01 to 2026-10-31)')
 ```
-*Fig 1. Spatial spread of available earthquake data.*
+*Fig 2. Spatial spread of available earthquake data.*
 
 The USGS earthquake of over magnitude 3.0 in the past 10 years are scattered across continental United States. There is a high concentration along the western US, which is reasonable due to the San Andreas faults and its microfaults. There are some earthquake events in the ocean, however, they are not part of this study.
 
@@ -74,7 +81,7 @@ tm_shape(rock) +
                 lwd = 0) +
 tm_title('Surface rock type across CONUS')
 ```
-*Fig 2. Spatial data of geology types across continental United States.*
+*Fig 3. Spatial data of geology types across continental United States.*
 
 ## 3. Visualize the Data
 Given the location of each earthquake and having spatial geography available, we will merge the datasets to find the corresponding geography with each earthquake.
@@ -93,15 +100,15 @@ Each row is one earthquake event. `mag` is the moment magnitude of the earthquak
 ```{r response-vis}
 ggplot(eq_geo, aes(x=round(mag,1), y = depth)) +
     geom_point(position = position_jitter(height=0, width=0.01)) +
-    labs(x = 'Magnitude', y = 'Depth (m)',
+    labs(x = 'Magnitude', y = 'Depth (km)',
          title = 'Earthquake Magnitude vs Depth')
 ```
-*Fig 3. Magnitude frequency*
+*Fig 4. Magnitude frequency*
 
 As expected, earthquakes with smaller magnitudes are more common. Cross referencing the Richter scale and the Mercalli scale, an earthquake with magnitude 4 is around when shaking becomes noticable. Therefore, categorize earthquake event into whether or not it is above or below magnitude 4. This will be referred to as a strong earthquake throughout this analysis.
 
 ![Richter scale of damage](/images/earthquake-magnitude-2.png)
-*Fig 4. Richter Scale and relative property damage[^4]*
+*Fig 5. Richter Scale and relative property damage[^4]*
 
 ```{r over-under-5}
 # Create new column where 1 is mag greater than equal to 4, 0 if mag less than
@@ -128,7 +135,7 @@ labs(title = 'Bernoulli distribution of earthquake by geology',
      x = 'Geology Type',
      y = 'Proportion')
 ```
-*Fig 5. Bernoulli Distribution of earthquake data*
+*Fig 6. Bernoulli Distribution of earthquake data*
 
 Across all geology types, the proportion of an earthquake with magnitude of 4 or more remains about the same.
 
@@ -156,7 +163,7 @@ summary(strong_glm)
 ## 5. Inference
 As depth of the earthquake center increases, the log odds a strong earthquake increases by 0.031. With a significance level of 0.05, we reject $H_0$ for **depth**. There is sufficient evidence that depth has an effect on the log odds of Mw >= 4.0 with a p-value of 7.07e-06.
 
-For the **geology** categorical predictors, the reference level is `Igneous`. Holding all alse constant, the log odd of a strong earthquake in an igneous geology type is -2.54. In reference to the igneous environment, melange geology type has an increased log odds of 0.38. Still holding igneous environment at the reference level, metamorphic, sedimentary, tectonite, and unconsolidated geology type has a decreased log odds of -0.26, -0.28, -9.1, and -0.12 respectively. With a significance level of 0.05, we reject $H_0$ for igneous, and sedimentary geology types.
+For the **geology** categorical predictors, the reference level is `Igneous`. Holding all alse constant, the log odd of a strong earthquake in an igneous geology type is -2.54. In reference to the igneous environment, melange geology type has an increased log odds of 0.38. Still holding igneous environment at the reference level, metamorphic, sedimentary, tectonite, and unconsolidated geology type has a decreased log odds of -0.26, -0.28, -9.1, and -0.12 respectively. With a significance level of 0.05, we reject $H_0$ for sedimentary geology types.
 
 ## 6. Convert Log Odds to Probability
 Create a prediction grid with the predictor variable.
@@ -195,13 +202,14 @@ labs(title = 'Bernoulli distribution of earthquake by geology',
      x = 'Geology Type',
      y = 'Probability')
 ```
-*Fig 8. Earthquake data with probability of strong earthquakes by geology*
+*Fig 7. Earthquake data with probability of strong earthquakes by geology*
 
 ## 7. Discussion
+There is not enough evidence to support the effect of geology on magnitude. The effect of depth on magnitude is statistically significant. For future works, the potential interaction between depth and geology could be explored.
 
 The available geology data is mostly surficial rock, with bedrock data only if available. It is unknown how deep the surface rock extends below the surface. Therefore, it is unknown whether seismic waves propagated through multiple rock types, especially for deeper quakes. Furthermore, the geology data is constrained to land on continential US. Alaska and Hawaii are hotspots for earthquakes, but the geology data does not extend to these states. The geology data also does not include information for the ocean. Without information about the geology of the ocean floor, the study is limited to the continent. It would be interesting to include analysis of underwater earthquakes as well.
 
-## References
+
 [^1]: Yaghmaei, N. (Ed.). (2020). *Human cost of disasters: An overview of the last 20 years, 2000-2019*. UN Office for Disaster Risk Reduction.
 [^2]: ANSS. Continental United States 2016-2026. *Comprehensive Catalog*. U.S. Geological Survey.
 [^3]: Horton, J.D., 2026, Geologic Map Schema (GeMS) version of the State Geologic Map Compilation (SGMC) geodatabase of the conterminous United States: U.S. Geological Survey data release, https://doi.org/10.5066/P1A3DQZK.

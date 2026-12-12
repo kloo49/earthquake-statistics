@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Kelly Loo">
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-11">
 <meta name="description" content="Using logistic regression to find the probability of strong earthquakes by geology and depth">
 
 <title>How Deep Does the Rock Shake?</title>
@@ -122,7 +122,8 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#directed-acyclic-graph" id="toc-directed-acyclic-graph" class="nav-link active" data-scroll-target="#directed-acyclic-graph">1. Directed Acyclic Graph</a></li>
+  <li><a href="#background" id="toc-background" class="nav-link active" data-scroll-target="#background">Background</a></li>
+  <li><a href="#directed-acyclic-graph" id="toc-directed-acyclic-graph" class="nav-link" data-scroll-target="#directed-acyclic-graph">1. Directed Acyclic Graph</a></li>
   <li><a href="#about-the-data" id="toc-about-the-data" class="nav-link" data-scroll-target="#about-the-data">2. About the data</a></li>
   <li><a href="#visualize-the-data" id="toc-visualize-the-data" class="nav-link" data-scroll-target="#visualize-the-data">3. Visualize the Data</a></li>
   <li><a href="#statistical-model" id="toc-statistical-model" class="nav-link" data-scroll-target="#statistical-model">4. Statistical Model</a></li>
@@ -159,7 +160,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -171,9 +172,15 @@ window.Quarto = {
 </header>
 
 
-<p>What are the chances of earthquake strength (magnitude) based on geology and depth?</p>
+<section id="background" class="level2">
+<h2 class="anchored" data-anchor-id="background">Background</h2>
+<p>Earthquakes are among the most destructive natural hazard. According to the UN Office for Disaster Risk Reduction, earthquakes is third in highest occuring natural hazard at 8% <a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>. Earthquakes are a type of seismic activity, or ground-shaking event. It typically occurs along a fault line, where two plates move against each other and eventually release large amount of energy. That energy is the magnitude that is felt above the land, or even in the ocean.</p>
+<p><img src="../images/infographic_anatomyofanearthquake-1920x1080.jpeg" class="img-fluid" alt="Anatomy of an earthquake"> <em>Fig 1. Anatomy of an earthquake. Image credit <a href="https://www.calacademy.org/explore-science/anatomy-of-an-earthquake">Cal Academy</a></em></p>
+<p>While it is hard to predict earthquakes, researchers have worked on methods to mitigate the effects of these events when they arrive. From early earthquake warning to building infrastructure, progress is consistently being made to limit casualties. Therefore, I aim to explore another method to try and predict earthquake strength.</p>
+<p>What are the differences between earthquake events? Depth differs based on fault type. While some earthquakes might have the same geology, it is unclear if seismic waves propagate similarly. This therefore leads to the question:</p>
+<p><strong>What are the chances of earthquake strength (magnitude) based on geology and depth?</strong></p>
 <p>In this analysis, I looked at earthquakes of minimum magnitude of 3.0 in continental United States. My goal is to find how the statistical relationship between earthquake strength with depth and geology. These results are significant to help predictions in earthquake location and depth on the anticipated damage to buildings, early earthquake warnings, etc.</p>
-<p>Earthquakes are among the most destructive natural hazard. According to the UN Office for Disaster Risk Reduction, earthquakes is third in highest occuring natural hazard at 8% <a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>.</p>
+</section>
 <section id="directed-acyclic-graph" class="level2">
 <h2 class="anchored" data-anchor-id="directed-acyclic-graph">1. Directed Acyclic Graph</h2>
 <p>A <strong>directed acyclic graph</strong> (DAG) is a diagram that shows presumed causal relationships between variables. In this scenario, the earthquake’s location determines the geology the seismic waves travels through. Depending on the rock and its rigidity, the speed and stregth of the wave propagation varies. The depth affects the magnitude as well. The severity of the earthquake and building integrity can affect the amount of damage a property can take.</p>
@@ -226,7 +233,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p><em>Fig 1. Spatial spread of available earthquake data.</em></p>
+<p><em>Fig 2. Spatial spread of available earthquake data.</em></p>
 <p>The USGS earthquake of over magnitude 3.0 in the past 10 years are scattered across continental United States. There is a high concentration along the western US, which is reasonable due to the San Andreas faults and its microfaults. There are some earthquake events in the ocean, however, they are not part of this study.</p>
 <p>The second set of data is from the USGS National Geologic Map Database <a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>. The geologic map schema include the rock type of each geological area. Surficial geologic maps are used unless there were bedrock information availale.</p>
 <div class="cell">
@@ -246,7 +253,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p><em>Fig 2. Spatial data of geology types across continental United States.</em></p>
+<p><em>Fig 3. Spatial data of geology types across continental United States.</em></p>
 </section>
 <section id="visualize-the-data" class="level2">
 <h2 class="anchored" data-anchor-id="visualize-the-data">3. Visualize the Data</h2>
@@ -279,9 +286,9 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p><em>Fig 3. Magnitude frequency</em></p>
+<p><em>Fig 4. Magnitude frequency</em></p>
 <p>As expected, earthquakes with smaller magnitudes are more common. Cross referencing the Richter scale and the Mercalli scale, an earthquake with magnitude 4 is around when shaking becomes noticable. Therefore, categorize earthquake event into whether or not it is above or below magnitude 4. This will be referred to as a strong earthquake throughout this analysis.</p>
-<p><img src="../images/earthquake-magnitude-2.png" class="img-fluid" alt="Richter scale of damage"> <em>Fig 4. Richter Scale and relative property damage<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a></em></p>
+<p><img src="../images/earthquake-magnitude-2.png" class="img-fluid" alt="Richter scale of damage"> <em>Fig 5. Richter Scale and relative property damage<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a></em></p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -318,7 +325,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p><em>Fig 5. Bernoulli Distribution of earthquake data</em></p>
+<p><em>Fig 6. Bernoulli Distribution of earthquake data</em></p>
 <p>Across all geology types, the proportion of an earthquake with magnitude of 4 or more remains about the same.</p>
 </section>
 <section id="statistical-model" class="level2">
@@ -431,15 +438,15 @@ Number of Fisher Scoring iterations: 10</code></pre>
 </div>
 </div>
 </div>
-<p><em>Fig 8. Earthquake data with probability of strong earthquakes by geology</em></p>
+<p><em>Fig 7. Earthquake data with probability of strong earthquakes by geology</em></p>
 </section>
 <section id="discussion" class="level2">
 <h2 class="anchored" data-anchor-id="discussion">7. Discussion</h2>
+<p>There is not enough evidence to support the effect of geology on magnitude. The effect of depth on magnitude is statistically significant. For future works, the potential interaction between depth and geology could be explored.</p>
 <p>The available geology data is mostly surficial rock, with bedrock data only if available. It is unknown how deep the surface rock extends below the surface. Therefore, it is unknown whether seismic waves propagated through multiple rock types, especially for deeper quakes. Furthermore, the geology data is constrained to land on continential US. Alaska and Hawaii are hotspots for earthquakes, but the geology data does not extend to these states. The geology data also does not include information for the ocean. Without information about the geology of the ocean floor, the study is limited to the continent. It would be interesting to include analysis of underwater earthquakes as well.</p>
 </section>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
-<p>todo: - explanation of graphs</p>
 </section>
 
 

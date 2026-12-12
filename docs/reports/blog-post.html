@@ -130,7 +130,6 @@ window.Quarto = {
   <li><a href="#inference" id="toc-inference" class="nav-link" data-scroll-target="#inference">5. Inference</a></li>
   <li><a href="#convert-log-odds-to-probability" id="toc-convert-log-odds-to-probability" class="nav-link" data-scroll-target="#convert-log-odds-to-probability">6. Convert Log Odds to Probability</a></li>
   <li><a href="#discussion" id="toc-discussion" class="nav-link" data-scroll-target="#discussion">7. Discussion</a></li>
-  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
 </div>
@@ -174,16 +173,16 @@ window.Quarto = {
 
 <section id="background" class="level2">
 <h2 class="anchored" data-anchor-id="background">Background</h2>
-<p>Earthquakes are among the most destructive natural hazard. According to the UN Office for Disaster Risk Reduction, earthquakes is third in highest occuring natural hazard at 8% <a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>. Earthquakes are a type of seismic activity, or ground-shaking event. It typically occurs along a fault line, where two plates move against each other and eventually release large amount of energy. That energy is the magnitude that is felt above the land, or even in the ocean.</p>
+<p>Earthquakes are among the most destructive natural hazards. According to the UN Office for Disaster Risk Reduction, earthquakes are the third most frequently occuring natural hazard at 8% <a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>. Earthquakes are a type of seismic activity, or ground-shaking event. It typically occurs along a fault line, where two plates move against each other and eventually release a large amount of energy. That energy is the shaking that is felt above the land, or even in the ocean.</p>
 <p><img src="../images/infographic_anatomyofanearthquake-1920x1080.jpeg" class="img-fluid" alt="Anatomy of an earthquake"> <em>Fig 1. Anatomy of an earthquake. Image credit <a href="https://www.calacademy.org/explore-science/anatomy-of-an-earthquake">Cal Academy</a></em></p>
 <p>While it is hard to predict earthquakes, researchers have worked on methods to mitigate the effects of these events when they arrive. From early earthquake warning to building infrastructure, progress is consistently being made to limit casualties. Therefore, I aim to explore another method to try and predict earthquake strength.</p>
 <p>What are the differences between earthquake events? Depth differs based on fault type. While some earthquakes might have the same geology, it is unclear if seismic waves propagate similarly. This therefore leads to the question:</p>
 <p><strong>What are the chances of earthquake strength (magnitude) based on geology and depth?</strong></p>
-<p>In this analysis, I looked at earthquakes of minimum magnitude of 3.0 in continental United States. My goal is to find how the statistical relationship between earthquake strength with depth and geology. These results are significant to help predictions in earthquake location and depth on the anticipated damage to buildings, early earthquake warnings, etc.</p>
+<p>In this analysis, I looked at earthquakes of minimum magnitude of 3.0 in contiguous United States. My goal is to find the statistical relationship between earthquake strength with depth and geology. These results could potentially aid earthquake mitigation efforts with a given earthquake location and depth on the anticipated damage to buildings, early earthquake warnings, etc.</p>
 </section>
 <section id="directed-acyclic-graph" class="level2">
 <h2 class="anchored" data-anchor-id="directed-acyclic-graph">1. Directed Acyclic Graph</h2>
-<p>A <strong>directed acyclic graph</strong> (DAG) is a diagram that shows presumed causal relationships between variables. In this scenario, the earthquake’s location determines the geology the seismic waves travels through. Depending on the rock and its rigidity, the speed and stregth of the wave propagation varies. The depth affects the magnitude as well. The severity of the earthquake and building integrity can affect the amount of damage a property can take.</p>
+<p>A <strong>directed acyclic graph</strong> (DAG) is a diagram that shows presumed causal relationships between variables. In this scenario, the earthquake’s location determines the geology the seismic waves travel through. Depending on the rock and its rigidity, the speed and strength of the wave propagation varies. The depth affects the magnitude as well. The severity of the earthquake and building integrity can affect the amount of damage a property can take.</p>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>
@@ -191,13 +190,11 @@ window.Quarto = {
 <div>
 <pre class="mermaid mermaid-js">flowchart LR
   depth --&gt; magnitude
-  geology --&gt; shaking_intensity
+  depth --&gt; shaking_intensity
+  magnitude --&gt; shaking_intensity
   geology --&gt; magnitude
-  depth --&gt; geology
   tectonic_region --&gt; geology
-  magnitude --&gt; property_damage
   location --&gt; geology
-  building_integrity --&gt; property_damage
 </pre>
 </div>
 <p></p></figure><p></p>
@@ -207,7 +204,7 @@ window.Quarto = {
 </section>
 <section id="about-the-data" class="level2">
 <h2 class="anchored" data-anchor-id="about-the-data">2. About the data</h2>
-<p>The first set of data is from the <a href="https://earthquake.usgs.gov/earthquakes/map/?extent=23.24135,-127.0459&amp;extent=50.93074,-62.92969">USGS Earthquake Data</a><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>. The dataset ranges from Jan 1st, 2016 to Oct 31st, 2026. In this analysis, the variables of interest are magnitude, depth, latitude, and logitude of each earthquake. Earthquakes are plotted on a map of continental United States using <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">TIGER/Line shapefiles</a> of CONUS states.</p>
+<p>The first set of data is from the <a href="https://earthquake.usgs.gov/earthquakes/map/?extent=23.24135,-127.0459&amp;extent=50.93074,-62.92969">USGS Earthquake Data</a><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>. The dataset ranges from Jan 1st, 2016 to Oct 31st, 2026. In this analysis, the variables of interest are magnitude, depth, latitude, and longitude of each earthquake. Earthquakes are plotted on a map of contiguous United States using <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">TIGER/Line shapefiles</a> of CONUS states.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -223,7 +220,7 @@ window.Quarto = {
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>() <span class="sc">+</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(eq) <span class="sc">+</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_dots</span>() <span class="sc">+</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_title</span>(<span class="st">'USGS earthquake dataset (Mw &gt;= 3.0)</span><span class="sc">\n</span><span class="st">(2016-01-01 to 2026-10-31)'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_title</span>(<span class="st">'USGS earthquake dataset (M &gt;= 3.0)</span><span class="sc">\n</span><span class="st">(2016-01-01 to 2026-10-31)'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -234,8 +231,8 @@ window.Quarto = {
 </div>
 </div>
 <p><em>Fig 2. Spatial spread of available earthquake data.</em></p>
-<p>The USGS earthquake of over magnitude 3.0 in the past 10 years are scattered across continental United States. There is a high concentration along the western US, which is reasonable due to the San Andreas faults and its microfaults. There are some earthquake events in the ocean, however, they are not part of this study.</p>
-<p>The second set of data is from the USGS National Geologic Map Database <a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>. The geologic map schema include the rock type of each geological area. Surficial geologic maps are used unless there were bedrock information availale.</p>
+<p>The USGS earthquake of magnitude 3.0 and over in the past 10 years are scattered across contiguous United States. There is a high concentration along the western US, which is reasonable due to the San Andreas faults and its microfaults. There are some earthquake events in the ocean; however, they are not part of this study.</p>
+<p>The second set of data is from the USGS National Geologic Map Database <a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>. The geologic map schema includes the rock type of each geological area. Surficial geologic maps are used unless there were bedrock information was availale.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -253,7 +250,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p><em>Fig 3. Spatial data of geology types across continental United States.</em></p>
+<p><em>Fig 3. Spatial data of geology types across contiguous United States.</em></p>
 </section>
 <section id="visualize-the-data" class="level2">
 <h2 class="anchored" data-anchor-id="visualize-the-data">3. Visualize the Data</h2>
@@ -269,13 +266,13 @@ window.Quarto = {
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="fu">c</span>(time, depth, mag, geology))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Each row is one earthquake event. <code>mag</code> is the moment magnitude of the earthquake. What does the distribution look like? Plot <code>mag</code> rounded to tenth against <code>depth</code>.</p>
+<p>Each row is one earthquake event. <code>mag</code> is the moment magnitude of the earthquake. What does the distribution look like? Plot <code>mag</code> rounded to nearest tenth against <code>depth</code>.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(eq_geo, <span class="fu">aes</span>(<span class="at">x=</span><span class="fu">round</span>(mag,<span class="dv">1</span>), <span class="at">y =</span> depth)) <span class="sc">+</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height=</span><span class="dv">0</span>, <span class="at">width=</span><span class="fl">0.01</span>)) <span class="sc">+</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">'Magnitude'</span>, <span class="at">y =</span> <span class="st">'Depth (m)'</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">'Magnitude'</span>, <span class="at">y =</span> <span class="st">'Depth (km)'</span>,</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">title =</span> <span class="st">'Earthquake Magnitude vs Depth'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
@@ -286,13 +283,13 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p><em>Fig 4. Magnitude frequency</em></p>
-<p>As expected, earthquakes with smaller magnitudes are more common. Cross referencing the Richter scale and the Mercalli scale, an earthquake with magnitude 4 is around when shaking becomes noticable. Therefore, categorize earthquake event into whether or not it is above or below magnitude 4. This will be referred to as a strong earthquake throughout this analysis.</p>
+<p><em>Fig 4. Magnitude vs Depth</em></p>
+<p>As expected, earthquakes with smaller magnitudes are more common. Cross referencing the Richter scale and the Mercalli scale, an earthquake with magnitude 4 is around when shaking becomes noticeable. Therefore, categorize each earthquake event as above or below magnitude 4. This definition is unique to this analysis and will be referred to as a strong earthquake throughout this analysis.</p>
 <p><img src="../images/earthquake-magnitude-2.png" class="img-fluid" alt="Richter scale of damage"> <em>Fig 5. Richter Scale and relative property damage<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a></em></p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create new column where 1 is mag greater than equal to 4, 0 if mag less than</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create new column where 1 is mag greater than or equal to 4, 0 if mag less than</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>eq_geo<span class="sc">$</span>strong <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(eq_geo<span class="sc">$</span>mag<span class="sc">&gt;=</span><span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
@@ -330,16 +327,17 @@ window.Quarto = {
 </section>
 <section id="statistical-model" class="level2">
 <h2 class="anchored" data-anchor-id="statistical-model">4. Statistical Model</h2>
-<p>For this analysis, I will be using a logistic regression. I am interested to find the probability of earthquakes where the magnitude is greater than or equal to Mw4 by geology and depth. The predictor is geology and depth, and the response is if magnitude is greater than or less than 4.0.</p>
+<p>For this analysis, I will be using a logistic regression. I am interested to find the probability of earthquakes where the magnitude is greater than or equal to M4 by geology and depth. The predictor are geology and depth, and the response is whether magnitude is greater than or less than 4.0.</p>
 <p>The model in statistical notation is:</p>
 <p><span class="math display">\[
 \begin{aligned}
-\text{Magnitude} &amp;\sim \text{Bernoulli}(p) \\
+\text{strong} &amp;\sim \text{Bernoulli}(p) \\
 \text{logit}(p) &amp;= \beta_0 + \beta_1 \text{(geology = Melange)} \\+ \beta_2 \text{(geology = Metamorphic)} + \beta_3 \text{(geology = Sedimentary)} \\+ \beta_4 \text{(geology = Tectonite)} + \beta_5 \text{(geology = Unconsolidated)} \\+ \beta_6 \text{(depth)}
 \end{aligned}
 \]</span></p>
 <p><code>Igneous</code> is the reference level for <code>geology</code>. The hypothesis to the question of the probability of geology and depth of an earthquake leading to a strong earthquake is:</p>
-<p><span class="math inline">\(H_0\)</span>: Geology and depth has no effect on the log odds of earthquakes with magnitude greater than or equal to 4.0. <span class="math inline">\(H_A\)</span>: Geology or depth has an effect on the log odds of earthquakes with magnitude greater than or equal to 4.0.</p>
+<p><span class="math inline">\(H_0\)</span>: Geology and depth have no effect on the log odds of earthquakes with magnitude greater than or equal to 4.0.</p>
+<p><span class="math inline">\(H_A\)</span>: Geology or depth has an effect on the log odds of earthquakes with magnitude greater than or equal to 4.0.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -376,8 +374,8 @@ Number of Fisher Scoring iterations: 10</code></pre>
 </section>
 <section id="inference" class="level2">
 <h2 class="anchored" data-anchor-id="inference">5. Inference</h2>
-<p>As depth of the earthquake center increases, the log odds a strong earthquake increases by 0.031. With a significance level of 0.05, we reject <span class="math inline">\(H_0\)</span> for <strong>depth</strong>. There is sufficient evidence that depth has an effect on the log odds of Mw &gt;= 4.0 with a p-value of 7.07e-06.</p>
-<p>For the <strong>geology</strong> categorical predictors, the reference level is <code>Igneous</code>. Holding all alse constant, the log odd of a strong earthquake in an igneous geology type is -2.54. In reference to the igneous environment, melange geology type has an increased log odds of 0.38. Still holding igneous environment at the reference level, metamorphic, sedimentary, tectonite, and unconsolidated geology type has a decreased log odds of -0.26, -0.28, -9.1, and -0.12 respectively. With a significance level of 0.05, we reject <span class="math inline">\(H_0\)</span> for igneous, and sedimentary geology types.</p>
+<p>The log odds of a strong earthquake increase by 0.031 per km depth. With a significance level of 0.05, we reject <span class="math inline">\(H_0\)</span> for <strong>depth</strong>. There is sufficient evidence that depth has an effect on the log odds of M &gt;= 4.0 with a p-value of 7.07e-06.</p>
+<p>For the <strong>geology</strong> categorical predictors, the reference level is <code>Igneous</code>. Holding all else constant, the log odds of a strong earthquake in an igneous geology type is -2.54. In reference to the igneous environment, melange geology type has an increased log odds of 0.38. Still holding igneous environment at the reference level, metamorphic, sedimentary, tectonite, and unconsolidated geology types have a decrease in log odds of 0.26, 0.28, 9.1, and 0.12 respectively. With a significance level of 0.05, we reject <span class="math inline">\(H_0\)</span> for sedimentary geology types.</p>
 </section>
 <section id="convert-log-odds-to-probability" class="level2">
 <h2 class="anchored" data-anchor-id="convert-log-odds-to-probability">6. Convert Log Odds to Probability</h2>
@@ -443,10 +441,8 @@ Number of Fisher Scoring iterations: 10</code></pre>
 <section id="discussion" class="level2">
 <h2 class="anchored" data-anchor-id="discussion">7. Discussion</h2>
 <p>There is not enough evidence to support the effect of geology on magnitude. The effect of depth on magnitude is statistically significant. For future works, the potential interaction between depth and geology could be explored.</p>
+<p>The logistical regression assumes that all events are independent. However, earthquakes tend to have aftershocks that sometimes bring hazards to infrastructures. For future works, aftershocks could be filtered out of the data before fitting the logistical model.</p>
 <p>The available geology data is mostly surficial rock, with bedrock data only if available. It is unknown how deep the surface rock extends below the surface. Therefore, it is unknown whether seismic waves propagated through multiple rock types, especially for deeper quakes. Furthermore, the geology data is constrained to land on continential US. Alaska and Hawaii are hotspots for earthquakes, but the geology data does not extend to these states. The geology data also does not include information for the ocean. Without information about the geology of the ocean floor, the study is limited to the continent. It would be interesting to include analysis of underwater earthquakes as well.</p>
-</section>
-<section id="references" class="level2">
-<h2 class="anchored" data-anchor-id="references">References</h2>
 </section>
 
 
@@ -454,7 +450,7 @@ Number of Fisher Scoring iterations: 10</code></pre>
 
 <ol>
 <li id="fn1"><p>Yaghmaei, N. (Ed.). (2020). <em>Human cost of disasters: An overview of the last 20 years, 2000-2019</em>. UN Office for Disaster Risk Reduction.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p>ANSS. Continental United States 2016-2026. <em>Comprehensive Catalog</em>. U.S. Geological Survey.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>ANSS Comprehensive Earthquake Catalog (ComCat). U.S. Geological Survey.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn3"><p>Horton, J.D., 2026, Geologic Map Schema (GeMS) version of the State Geologic Map Compilation (SGMC) geodatabase of the conterminous United States: U.S. Geological Survey data release, https://doi.org/10.5066/P1A3DQZK.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn4"><p>LePan, N. (2021, January 25). Visualizing the power and frequency of earthquakes. Visual Capitalist. https://www.visualcapitalist.com/visualizing-the-power-and-frequency-of-earthquakes/<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>

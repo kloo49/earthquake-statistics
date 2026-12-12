@@ -16,23 +16,23 @@ Geology for continental United States by USGS.
 ```
 .
 ├── _quarto.yml
-├── 1_clean-data.R # Loaded, cleaned, and exported data into an output folder
+├── 1_clean-data.R                                           # Loaded, cleaned, and exported data into an output folder
 ├── data
-│   ├── GeMS_shapefiles # CONUS geologic map schema
-│   └── tl_2026_us_state # US State shapefile
+│   ├── GeMS_shapefiles                                      # CONUS geologic map schema
+│   └── tl_2026_us_state                                     # US State shapefile
 ├── docs
 │   └── reports
-│       └── blog-post.html # Rendered version of analysis Quarto in html
-├── .gitignore # for large files
+│       └── blog-post.html                                   # Rendered version of analysis Quarto in html
+├── .gitignore                                               # for large files
 │   └── data
 │   └── outputs
 ├── images
-│   ├── earthquake-magnitude-2.png # Richter scale
-│   ├── infographic_anatomyofanearthquake-1920x1080.jpeg # Anatomy of an earthquake
-│   └── USGS__1.jpg # Geologic map schema
+│   ├── earthquake-magnitude-2.png                           # Richter scale
+│   ├── infographic_anatomyofanearthquake-1920x1080.jpeg     # Anatomy of an earthquake
+│   └── USGS__1.jpg                                          # Geologic map schema
 ├── README.md
 └── reports
-    └── blog-post.qmd # Statisical analysis performed here
+    └── blog-post.qmd                                        # Statisical analysis performed here
 ```
 
 ## How to use this repo

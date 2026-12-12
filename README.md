@@ -2,7 +2,7 @@
 
 [Final Blog Post](https://kloo49.github.io/earthquake-statistics/reports/blog-post.html)
 
-This project aims to link the statistical relationship between earthquakes in the United States with geology and epicenter depth, and its effect on property damage.
+This project aims to link the statistical relationship between earthquakes in the continental United States with geology and epicenter depth.
 
 ![USGS Geology data](images/USGS__1.jpg)
 Geology for continental United States by USGS.
@@ -14,13 +14,16 @@ Geology for continental United States by USGS.
 ```
 .
 ├── _quarto.yml
+├── 1_clean-data.R
 ├── data
-│   └── USGS__1.tif
+│   ├── GeMS_shapefiles
+│   └── tl_2026_us_state
 ├── docs
 │   └── reports
 │       └── blog-post.html
 ├── images
-│   └── USGS__1.jpg
+│   ├── earthquake-magnitude-2.png
+│   └── USGS__1.jpg
 ├── README.md
 └── reports
     └── blog-post.qmd
@@ -28,6 +31,7 @@ Geology for continental United States by USGS.
 
 ## How to use this repo
 1. Start by loading and cleaning the data in `1_clean-data.R`
+2. Run the analysis in `reports/blog-post.qmd`
 
 ## Contributors
 Author: Kelly Loo\
@@ -35,7 +39,7 @@ Instructor: Max Czapanskiy\
 Teaching Assistant: Sloane Stephenson
 
 ## References
-<!-- EQ data -->
-
-<!-- Geology data -->
+ANSS. Continental United States 2016-2026. *Comprehensive Catalog*. U.S. Geological Survey.
 Horton, J.D., 2026, Geologic Map Schema (GeMS) version of the State Geologic Map Compilation (SGMC) geodatabase of the conterminous United States: U.S. Geological Survey data release, https://doi.org/10.5066/P1A3DQZK.
+LePan, N. (2021, January 25). Visualizing the power and frequency of earthquakes. Visual Capitalist. https://www.visualcapitalist.com/visualizing-the-power-and-frequency-of-earthquakes/ 
+Yaghmaei, N. (Ed.). (2020). *Human cost of disasters: An overview of the last 20 years, 2000-2019*. UN Office for Disaster Risk Reduction.

@@ -21,7 +21,8 @@ multiunitpolys <- st_read('data/GeMS_shapefiles/MapUnitPolys.shp') |>
   # remove commas
   mutate(geology = str_remove(geology,',')) |> 
   # remove unnecessary columns
-  dplyr::select(!c('MapUnit','Label'))
+  dplyr::select(!c('MapUnit','Label')) |> 
+  filter(geology != 'Water')
 
 # Since the geology data is only continental US, we remove everything else
 state <- st_read('data/tl_2026_us_state/tl_2026_us_state.shp') |> 

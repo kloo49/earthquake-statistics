@@ -86,12 +86,12 @@ eq_geo <- st_join(eq, rock, left = FALSE) |>
     dplyr::select(c(time, depth, mag, geology))
 ```
 
-Each row is one earthquake event. `mag` is the moment magnitude of the earthquake. What does the distribution look like? Plot `mag` rounded to tenth.
+Each row is one earthquake event. `mag` is the moment magnitude of the earthquake. What does the distribution look like? Plot `mag` rounded to tenth against `depth`.
 
 ```{r response-vis}
-ggplot(eq_geo, aes(x=round(mag,1))) +
-    geom_bar() +
-    labs(x = 'Magnitude', y = 'Frequency')
+ggplot(eq_geo, aes(x=round(mag,1), y = depth)) +
+    geom_point(position = position_jitter(height=0, width=0.01)) +
+    labs(x = 'Magnitude', y = 'Depth (m)')
 ```
 *Fig 3. Magnitude frequency*
 
@@ -130,14 +130,14 @@ geom_line(aes(x = geology, y = eq_strong, group = 1),
 Across all geology types, the proportion of an earthquake with magnitude of 4 or more remains about the same.
 
 ## Statistical Model
-For this analysis, I will be using a logistic regression. *I am interested to find the number of events where the magnitude is greater than or equal to Mw3 by geology. The predictor is geology and magnitude, and the response is count.*
+For this analysis, I will be using a logistic regression. I am interested to find the probability of earthquakes where the magnitude is greater than or equal to Mw4 by geology and depth. The predictor is geology and depth, and the response is if magnitude is greater than or less than 4.0.
 
 The model in statistical notation is:
 
 $$
 \begin{aligned}
 \text{Magnitude} &\sim \text{Bernoulli}(p) \\
-\text{logit}(p) &= \beta_0 + \beta_1 \text{(geology = Melange)} \\+ \beta_2 \text{(geology = Metamorphic)} + \beta_3 \text{(geology = Sedimentary)} \\+ \beta_4 \text{(geology = Tectonite)} + \beta_5 \text{(geology = Unconsolidated)} \\+ \beta_6 \text{(geology = Water)} + \beta_7 \text{(depth)}
+\text{logit}(p) &= \beta_0 + \beta_1 \text{(geology = Melange)} \\+ \beta_2 \text{(geology = Metamorphic)} + \beta_3 \text{(geology = Sedimentary)} \\+ \beta_4 \text{(geology = Tectonite)} + \beta_5 \text{(geology = Unconsolidated)} \\+ \beta_6 \text{(depth)}
 \end{aligned}
 $$
 
@@ -151,13 +151,49 @@ strong_glm <- glm(strong ~ geology + depth, family = binomial(link='logit'), dat
 summary(strong_glm)
 ```
 ## Inference
-As depth of the earthquake center increases, the log odds a strong earthquake increases by 0.029. With a significance level of 0.05, we reject $H_0$ for **depth**. There is sufficient evidence that depth has an effect on the log odds of Mw >= 4.0 with a p-value of 2.17e-06.
+As depth of the earthquake center increases, the log odds a strong earthquake increases by 0.031. With a significance level of 0.05, we reject $H_0$ for **depth**. There is sufficient evidence that depth has an effect on the log odds of Mw >= 4.0 with a p-value of 7.07e-06.
 
-For the **geology** categorical predictors, the reference level is `Igneous`. Holding all alse constant, the log odd of a strong earthquake in an igneous geology type is -2.53. In reference to the igneous environment, melange and water geology type has an increased log odds of 0.38 and 0.42 respectively. Still holding igneous environment at the reference level, metamorphic, sedimentary, tectonite, and unconsolidated geology type has a decreased log odds of -0.26, -0.28, -9.1, and -0.12 respectively. With a significance level of 0.05, we reject $H_0$ for igneous, sedimentary, and water geology types.
+For the **geology** categorical predictors, the reference level is `Igneous`. Holding all alse constant, the log odd of a strong earthquake in an igneous geology type is -2.54. In reference to the igneous environment, melange geology type has an increased log odds of 0.38. Still holding igneous environment at the reference level, metamorphic, sedimentary, tectonite, and unconsolidated geology type has a decreased log odds of -0.26, -0.28, -9.1, and -0.12 respectively. With a significance level of 0.05, we reject $H_0$ for igneous, and sedimentary geology types.
+
+## Convert Log Odds to Probability
+Create a prediction grid with the predictor variable.
+
+```{r}
+depth_geo <- eq_geo |> 
+    group_by(geology) |> 
+    summarize(mean=mean(depth))
+
+geo_grid <- tibble(
+    geology = unique(eq_geo$geology),
+    depth = depth_geo$mean
+)
+geo_grid$p_strong <- predict(
+    strong_glm,
+    newdata = geo_grid,
+    type = "response"
+)
+geo_grid
+```
+
+Overlay the predicted strong earthquake probability on top of the Bernoulli distribution of earthquake data.
+
+```{r visualization-with-pred}
+ggplot(eq_geo, aes(x = geology, y = strong)) +
+    geom_point(
+    position = position_jitter(height=0.1, width=0.2),
+    shape = 21,
+    alpha = 0.5
+  ) +
+geom_line(aes(x = geology, y = p_strong, group = 1),
+    data = geo_grid,
+    linewidth = 2,
+    color = 'firebrick')
+```
 
 ## Discussion
 Limitations
 * surface rock, not inclusive of other rock types that seismic activity propagates through
+* underwater eq not included
 
 ## References
 [^1]: Yaghmaei, N. (Ed.). (2020). *Human cost of disasters: An overview of the last 20 years, 2000-2019*. UN Office for Disaster Risk Reduction.

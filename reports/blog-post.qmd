@@ -1,10 +1,13 @@
 ---
-title: Earthquake Statistics
+title: How Deep Does the Rock Shake?
+description: "Using logistic regression to find the probability of strong earthquakes by geology and depth"
 author: Kelly Loo
 date: 2026-12-10
 code-fold: True
 toc: True
 ---
+
+## Background
 
 What are the chances of earthquake strength (magnitude) based on geology and depth?
 
@@ -24,7 +27,7 @@ library(raster)
 library(stars)
 ```
 
-## Directed Acyclic Graph
+## 1. Directed Acyclic Graph
 
 A **directed acyclic graph** (DAG) is a diagram that shows presumed causal relationships between variables. In this scenario, the earthquake's location determines the geology the seismic waves travels through. Depending on the rock and its rigidity, the speed and stregth of the wave propagation varies. The depth affects the magnitude as well. The severity of the earthquake and building integrity can affect the amount of damage a property can take.
 
@@ -40,9 +43,9 @@ flowchart LR
   building_integrity --> property_damage
 ```
 
-## About the data
+## 2. About the data
 
-The first set of data is from the [USGS Earthquake Data](https://earthquake.usgs.gov/earthquakes/map/?extent=23.24135,-127.0459&extent=50.93074,-62.92969)[^2]. The dataset ranges from Jan 1st, 2016 to Oct 31st, 2026. In this analysis, I looked at the magnitude, depth, latitude, and logitude of each earthquake.
+The first set of data is from the [USGS Earthquake Data](https://earthquake.usgs.gov/earthquakes/map/?extent=23.24135,-127.0459&extent=50.93074,-62.92969)[^2]. The dataset ranges from Jan 1st, 2016 to Oct 31st, 2026. In this analysis, the variables of interest are magnitude, depth, latitude, and logitude of each earthquake. Earthquakes are plotted on a map of continental United States using [TIGER/Line shapefiles](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html) of CONUS states.
 
 ```{r load-data}
 #| output: FALSE
@@ -59,7 +62,6 @@ tm_shape(eq) +
 tm_title('USGS earthquake dataset (Mw >= 3.0)\n(2016-01-01 to 2026-10-31)')
 ```
 *Fig 1. Spatial spread of available earthquake data.*
-<!-- need to add citation for US state shapefile -->
 
 The USGS earthquake of over magnitude 3.0 in the past 10 years are scattered across continental United States. There is a high concentration along the western US, which is reasonable due to the San Andreas faults and its microfaults. There are some earthquake events in the ocean, however, they are not part of this study.
 
@@ -74,7 +76,7 @@ tm_title('Surface rock type across CONUS')
 ```
 *Fig 2. Spatial data of geology types across continental United States.*
 
-## Visualize the Data
+## 3. Visualize the Data
 Given the location of each earthquake and having spatial geography available, we will merge the datasets to find the corresponding geography with each earthquake.
 
 ```{r eq-geology}
@@ -91,7 +93,8 @@ Each row is one earthquake event. `mag` is the moment magnitude of the earthquak
 ```{r response-vis}
 ggplot(eq_geo, aes(x=round(mag,1), y = depth)) +
     geom_point(position = position_jitter(height=0, width=0.01)) +
-    labs(x = 'Magnitude', y = 'Depth (m)')
+    labs(x = 'Magnitude', y = 'Depth (m)',
+         title = 'Earthquake Magnitude vs Depth')
 ```
 *Fig 3. Magnitude frequency*
 
@@ -107,13 +110,10 @@ eq_geo$strong <- ifelse(eq_geo$mag>=4, 1, 0)
 
 What proportion of geology types had a strong earthquake?
 
-```{r geo-prop}
+```{r geo-prop-visualization}
 strong_eq_geo <- eq_geo |> 
     summarize(eq_strong = mean(strong), .by = geology)
-strong_eq_geo
-```
 
-```{r visualization}
 ggplot(eq_geo, aes(x = geology, y = strong)) +
     geom_point(
     position = position_jitter(height=0.1, width=0.2),
@@ -123,13 +123,16 @@ ggplot(eq_geo, aes(x = geology, y = strong)) +
 geom_line(aes(x = geology, y = eq_strong, group = 1),
     data = strong_eq_geo,
     linewidth = 2,
-    color = 'cornflowerblue')
+    color = 'cornflowerblue') +
+labs(title = 'Bernoulli distribution of earthquake by geology',
+     x = 'Geology Type',
+     y = 'Proportion')
 ```
 *Fig 5. Bernoulli Distribution of earthquake data*
 
 Across all geology types, the proportion of an earthquake with magnitude of 4 or more remains about the same.
 
-## Statistical Model
+## 4. Statistical Model
 For this analysis, I will be using a logistic regression. I am interested to find the probability of earthquakes where the magnitude is greater than or equal to Mw4 by geology and depth. The predictor is geology and depth, and the response is if magnitude is greater than or less than 4.0.
 
 The model in statistical notation is:
@@ -150,12 +153,12 @@ $H_A$: Geology or depth has an effect on the log odds of earthquakes with magnit
 strong_glm <- glm(strong ~ geology + depth, family = binomial(link='logit'), data = eq_geo)
 summary(strong_glm)
 ```
-## Inference
+## 5. Inference
 As depth of the earthquake center increases, the log odds a strong earthquake increases by 0.031. With a significance level of 0.05, we reject $H_0$ for **depth**. There is sufficient evidence that depth has an effect on the log odds of Mw >= 4.0 with a p-value of 7.07e-06.
 
 For the **geology** categorical predictors, the reference level is `Igneous`. Holding all alse constant, the log odd of a strong earthquake in an igneous geology type is -2.54. In reference to the igneous environment, melange geology type has an increased log odds of 0.38. Still holding igneous environment at the reference level, metamorphic, sedimentary, tectonite, and unconsolidated geology type has a decreased log odds of -0.26, -0.28, -9.1, and -0.12 respectively. With a significance level of 0.05, we reject $H_0$ for igneous, and sedimentary geology types.
 
-## Convert Log Odds to Probability
+## 6. Convert Log Odds to Probability
 Create a prediction grid with the predictor variable.
 
 ```{r}
@@ -187,21 +190,19 @@ ggplot(eq_geo, aes(x = geology, y = strong)) +
 geom_line(aes(x = geology, y = p_strong, group = 1),
     data = geo_grid,
     linewidth = 2,
-    color = 'firebrick')
+    color = 'firebrick') +
+labs(title = 'Bernoulli distribution of earthquake by geology',
+     x = 'Geology Type',
+     y = 'Probability')
 ```
+*Fig 8. Earthquake data with probability of strong earthquakes by geology*
 
-## Discussion
-Limitations
-* surface rock, not inclusive of other rock types that seismic activity propagates through
-* underwater eq not included
+## 7. Discussion
+
+The available geology data is mostly surficial rock, with bedrock data only if available. It is unknown how deep the surface rock extends below the surface. Therefore, it is unknown whether seismic waves propagated through multiple rock types, especially for deeper quakes. Furthermore, the geology data is constrained to land on continential US. Alaska and Hawaii are hotspots for earthquakes, but the geology data does not extend to these states. The geology data also does not include information for the ocean. Without information about the geology of the ocean floor, the study is limited to the continent. It would be interesting to include analysis of underwater earthquakes as well.
 
 ## References
 [^1]: Yaghmaei, N. (Ed.). (2020). *Human cost of disasters: An overview of the last 20 years, 2000-2019*. UN Office for Disaster Risk Reduction.
 [^2]: ANSS. Continental United States 2016-2026. *Comprehensive Catalog*. U.S. Geological Survey.
 [^3]: Horton, J.D., 2026, Geologic Map Schema (GeMS) version of the State Geologic Map Compilation (SGMC) geodatabase of the conterminous United States: U.S. Geological Survey data release, https://doi.org/10.5066/P1A3DQZK.
 [^4]: LePan, N. (2021, January 25). Visualizing the power and frequency of earthquakes. Visual Capitalist. https://www.visualcapitalist.com/visualizing-the-power-and-frequency-of-earthquakes/ 
-
-todo:
-- add titles to graphs
-- explanation of graphs
-- remove water

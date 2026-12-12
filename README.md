@@ -8,7 +8,7 @@ This project aims to link the statistical relationship between earthquakes in th
 Geology for continental United States by USGS.
 
 ## Data
-- Earthquake data from Jan-01-2016 to Oct-31-2026 of magnitude of at least 3.0 is from the USGS, specifically for continental United States. This analysis focuses on the earthquake's depth, latitude, longitude, and magnitude.
+- USGS Earthquake: Earthquake data from Jan-01-2016 to Oct-31-2026 of magnitude of at least 3.0 is from the [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/earthquakes/map/?extent=11.69527,-139.57031&extent=57.98481,-50.44922), specifically for continental United States.
 - `GeMS_shapefiles`: Geologic Map Schema of continental United States
 - `tl_2026_us_state`: US Census Bureau [TIGER/Line shapefile](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html) of US state boundaries
 
@@ -16,19 +16,23 @@ Geology for continental United States by USGS.
 ```
 .
 ├── _quarto.yml
-├── 1_clean-data.R
+├── 1_clean-data.R # Loaded, cleaned, and exported data into an output folder
 ├── data
 │   ├── GeMS_shapefiles # CONUS geologic map schema
 │   └── tl_2026_us_state # US State shapefile
 ├── docs
 │   └── reports
-│       └── blog-post.html
+│       └── blog-post.html # Rendered version of analysis Quarto in html
+├── .gitignore # for large files
+│   └── data
+│   └── outputs
 ├── images
-│   ├── earthquake-magnitude-2.png
-│   └── USGS__1.jpg
+│   ├── earthquake-magnitude-2.png # Richter scale
+│   ├── infographic_anatomyofanearthquake-1920x1080.jpeg # Anatomy of an earthquake
+│   └── USGS__1.jpg # Geologic map schema
 ├── README.md
 └── reports
-    └── blog-post.qmd
+    └── blog-post.qmd # Statisical analysis performed here
 ```
 
 ## How to use this repo

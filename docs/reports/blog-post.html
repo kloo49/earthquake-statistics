@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.10.19">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -73,14 +73,43 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="blog-post_files/libs/quarto-html/tippy.umd.min.js"></script>
 <script src="blog-post_files/libs/quarto-html/anchor.min.js"></script>
 <link href="blog-post_files/libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="blog-post_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="blog-post_files/libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="blog-post_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="blog-post_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="blog-post_files/libs/bootstrap/bootstrap-917079515d91bccb85b543faf8aa8bb6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="blog-post_files/libs/bootstrap/bootstrap-9dd7721550c253e6efb7c8fb0926b766.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="blog-post_files/libs/quarto-diagram/mermaid.min.js"></script>
 <script src="blog-post_files/libs/quarto-diagram/mermaid-init.js"></script>
 <link href="blog-post_files/libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -121,8 +150,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>What are the chances of earthquake strength based on geology and depth?</p>
+<p>What are the chances of earthquake strength (magnitude) based on geology and depth?</p>
 <p>In this analysis, I looked at earthquakes of minimum magnitude of 3.0 in continental United States. My goal is to find how the statistical relationship between earthquake strength with depth and geology. These results are significant to help predictions in earthquake location and depth on the anticipated damage to buildings, early earthquake warnings, etc.</p>
+<p>Earthquakes are among the most destructive natural hazard. According to the UN Office for Disaster Risk Reduction, earthquakes is third in highest occuring natural hazard at 8% <a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>.</p>
 <section id="directed-acyclic-graph" class="level2">
 <h2 class="anchored" data-anchor-id="directed-acyclic-graph">Directed Acyclic Graph</h2>
 <p>A <strong>directed acyclic graph</strong> (DAG) is a diagram that shows presumed causal relationships between variables. In this scenario, the earthquake’s location determines the geology the seismic waves travels through. Depending on the rock and its rigidity, the speed and stregth of the wave propagation varies. The depth affects the magnitude as well. The severity of the earthquake and building integrity can affect the amount of damage a property can take.</p>
@@ -151,10 +181,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="about-the-data">About the data</h2>
 <p>The first set of data is from the <a href="https://earthquake.usgs.gov/earthquakes/map/?extent=23.24135,-127.0459&amp;extent=50.93074,-62.92969">USGS Earthquake Data</a>. The dataset ranges from Jan 1st, 2016 to Oct 31st, 2026. In this analysis, I looked at the magnitude, depth, latitude, and logitude of each earthquake.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(conus) <span class="sc">+</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>() <span class="sc">+</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(eq) <span class="sc">+</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_dots</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>eq <span class="ot">&lt;-</span> <span class="fu">st_read</span>(<span class="st">'output/earthquake.shp'</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>rock <span class="ot">&lt;-</span> <span class="fu">st_read</span>(<span class="st">'output/multiunitpolys.shp'</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>state <span class="ot">&lt;-</span> <span class="fu">st_read</span>(<span class="st">'output/states.shp'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(state) <span class="sc">+</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>() <span class="sc">+</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(eq) <span class="sc">+</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_dots</span>() <span class="sc">+</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_title</span>(<span class="st">'USGS earthquake dataset (Mw &gt;= 3.0)</span><span class="sc">\n</span><span class="st">(2016-01-01 to 2026-10-31)'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -163,37 +205,158 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>Spatial spread of available earthquake data. <!-- need to add citation for US state shapefile --></p>
+<p><em>Fig 1. Spatial spread of available earthquake data.</em> <!-- need to add citation for US state shapefile --></p>
+<p>The USGS earthquake of over magnitude 3.0 in the past 10 years are scattered across continental United States. There is a high concentration along the western US, which is reasonable due to the San Andreas faults and its microfaults. There are some earthquake events in the ocean, however, they are not part of this study.</p>
 <p>The second set of data is from the USGS National Geologic Map Database. The geologic map schema include the rock type of each geological area. Surficial geologic maps are used unless there were bedrock information availale.</p>
 <div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">unique</span>(rock<span class="sc">$</span>type))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output cell-output-stdout">
-<pre><code> [1] "Igneous"        "Metamorphic"    "Tectonite"      "Sedimentary"   
- [5] "Unconsolidated" "Water"          "Melange"        "Unknown"       
- [9] "Dam"            "Ice"           </code></pre>
+<pre><code>NULL</code></pre>
 </div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(rock) <span class="sc">+</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_polygons</span>(<span class="at">fill =</span> <span class="st">'geology'</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">fill.legend =</span> <span class="fu">tm_legend</span>(<span class="st">"Rock type"</span>),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">lwd =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_title</span>(<span class="st">'Surface rock type across CONUS'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="blog-post_files/figure-html/explore-rock-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="blog-post_files/figure-html/map-rock-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>Spatial data of geology types across continental United States.</p>
+<p><em>Fig 2. Spatial data of geology types across continental United States.</em></p>
+</section>
+<section id="visualize-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="visualize-the-data">Visualize the Data</h2>
+<p>Given the location of each earthquake and having spatial geography available, we will merge the datasets to find the corresponding geography with each earthquake.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>eq <span class="ot">&lt;-</span> <span class="fu">st_make_valid</span>(eq)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>rock <span class="ot">&lt;-</span> <span class="fu">st_make_valid</span>(rock)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>eq_geo <span class="ot">&lt;-</span> <span class="fu">st_join</span>(eq, rock, <span class="at">left =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span> </span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="fu">c</span>(time, depth, mag, geology))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Each row is one earthquake event. <code>mag</code> is the moment magnitude of the earthquake. What does the distribution look like? Plot <code>mag</code> rounded to tenth.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(eq_geo, <span class="fu">aes</span>(<span class="at">x=</span><span class="fu">round</span>(mag,<span class="dv">1</span>))) <span class="sc">+</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_bar</span>() <span class="sc">+</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">'Magnitude'</span>, <span class="at">y =</span> <span class="st">'Frequency'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="blog-post_files/figure-html/response-vis-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><em>Fig 3. Magnitude frequency</em></p>
+<p>As expected, earthquakes with smaller magnitudes are more common. Cross referencing the Richter scale and the Mercalli scale, an earthquake with magnitude 4 is around when shaking becomes noticable. Therefore, categorize earthquake event into whether or not it is above or below Mw5.</p>
+<p><img src="../images/earthquake-magnitude-2.png" class="img-fluid" alt="Richter scale of damage"> <em>Fig 4. Richter Scale and relative property damage<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></em></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create new column where 1 is mag greater than equal to 4, 0 if mag less than</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>eq_geo<span class="sc">$</span>strong <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(eq_geo<span class="sc">$</span>mag<span class="sc">&gt;=</span><span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(eq_geo, <span class="fu">aes</span>(<span class="at">x =</span> geology, <span class="at">y =</span> strong)) <span class="sc">+</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height=</span><span class="fl">0.1</span>, <span class="at">width=</span><span class="fl">0.2</span>),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">shape =</span> <span class="dv">21</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.5</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="blog-post_files/figure-html/visualization-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><em>Fig 5. Bernoulli Distribution of earthquake data</em></p>
 </section>
 <section id="statistical-model" class="level2">
 <h2 class="anchored" data-anchor-id="statistical-model">Statistical Model</h2>
-<p>For this analysis, I will be using the Poisson regression. I am interested to find the number of events where the magnitude is greater than or equal to Mw6 by geology.</p>
+<p>For this analysis, I will be using a logistic regression. <em>I am interested to find the number of events where the magnitude is greater than or equal to Mw3 by geology. The predictor is geology and magnitude, and the response is count.</em></p>
+<p>The model in statistical notation is:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\text{Magnitude} &amp;\sim \text{Bernoulli}(p) \\
+\text{logit}(p) &amp;= \beta_0 + \beta_1 \text{(geology = Melange)} \\+ \beta_2 \text{(geology = Metamorphic)} + \beta_3 \text{(geology = Sedimentary)} \\+ \beta_4 \text{(geology = Tectonite)} + \beta_5 \text{(geology = Unconsolidated)} \\+ \beta_6 \text{(geology = Water)}
+\end{aligned}
+\]</span></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>strong_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(strong <span class="sc">~</span> geology, <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link=</span><span class="st">'logit'</span>), <span class="at">data =</span> eq_geo)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(strong_glm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+glm(formula = strong ~ geology, family = binomial(link = "logit"), 
+    data = eq_geo)
+
+Coefficients:
+                       Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)            -2.29772    0.08167 -28.135  &lt; 2e-16 ***
+geologyMelange          0.33161    0.41174   0.805 0.420590    
+geologyMetamorphic     -0.22183    0.21961  -1.010 0.312434    
+geologySedimentary     -0.28599    0.10988  -2.603 0.009250 ** 
+geologyTectonite       -9.26833  196.96770  -0.047 0.962469    
+geologyUnconsolidated  -0.13505    0.10061  -1.342 0.179498    
+geologyWater            0.54970    0.15012   3.662 0.000251 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 5414.2  on 9450  degrees of freedom
+Residual deviance: 5381.2  on 9444  degrees of freedom
+AIC: 5395.2
+
+Number of Fisher Scoring iterations: 10</code></pre>
+</div>
+</div>
 </section>
 <section id="inference" class="level2">
 <h2 class="anchored" data-anchor-id="inference">Inference</h2>
 </section>
+<section id="discussion" class="level2">
+<h2 class="anchored" data-anchor-id="discussion">Discussion</h2>
+<p>Limitations</p>
+</section>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
-<p>ANSS. Continental United States 2016-2026. <em>Comprehensive Catalog</em>. U.S. Geological Survey. Horton, J.D., 2026, Geologic Map Schema (GeMS) version of the State Geologic Map Compilation (SGMC) geodatabase of the conterminous United States: U.S. Geological Survey data release, https://doi.org/10.5066/P1A3DQZK.</p>
 </section>
 
-</main>
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Yaghmaei, N. (Ed.). (2020). <em>Human cost of disasters: An overview of the last 20 years, 2000-2019</em>. UN Office for Disaster Risk Reduction.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>LePan, N. (2021, January 25). Visualizing the power and frequency of earthquakes. Visual Capitalist. https://www.visualcapitalist.com/visualizing-the-power-and-frequency-of-earthquakes/ * ANSS. Continental United States 2016-2026. <em>Comprehensive Catalog</em>. U.S. Geological Survey. * Horton, J.D., 2026, Geologic Map Schema (GeMS) version of the State Geologic Map Compilation (SGMC) geodatabase of the conterminous United States: U.S. Geological Survey data release, https://doi.org/10.5066/P1A3DQZK.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main>
 <!-- /main column -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {

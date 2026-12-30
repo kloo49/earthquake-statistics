@@ -1,4 +1,4 @@
-# Property Damage due to Geology and Depth of Earthquake
+# Probability of M>=4 Earthquakes due to Geology and Depth
 
 [Final Blog Post](https://kloo49.github.io/earthquake-statistics/reports/blog-post.html)
 
